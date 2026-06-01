@@ -1,0 +1,72 @@
+<% content_for :title, @project.name %>
+
+<div class="flex items-start justify-between mb-6">
+  <div>
+    <%= link_to "← Projects", projects_path, class: "text-sm text-indigo-600 hover:underline" %>
+    <h1 class="text-2xl font-bold mt-1"><%= @project.name %></h1>
+    <% if @project.description.present? %>
+      <p class="text-gray-600 mt-1"><%= @project.description %></p>
+    <% end %>
+  </div>
+  <div class="flex items-center gap-3">
+    <%= link_to "Add version", new_project_version_path(@project),
+          class: "bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700" %>
+    <%= button_to "Delete project", project_path(@project), method: :delete,
+          form: { data: { turbo_confirm: "Delete this project and all its versions?" } },
+          class: "text-sm text-red-600 hover:text-red-800" %>
+  </div>
+</div>
+
+<% if @versions.any? %>
+  <% newest_number = @versions.map(&:number).max %>
+  <div class="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+    <% @versions.each do |version| %>
+      <% latest = version.number == newest_number %>
+      <div class="bg-white border rounded-lg flex flex-col transition <%= latest ? "border-indigo-500 ring-2 ring-indigo-200" : "border-gray-200 hover:border-indigo-400" %>">
+        <% if version.extracted? %>
+          <%= link_to "#{version_files_path(version)}/#{version.entry_path}", target: "_blank",
+                title: "Open v#{version.number} in a new tab",
+                class: "flex-1 p-4 rounded-t-lg hover:bg-gray-50" do %>
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-semibold">
+                v<%= version.number %>
+                <% if latest %><span class="ml-1 align-middle text-[10px] font-medium uppercase tracking-wide bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">Latest</span><% end %>
+              </span>
+              <span class="text-xs text-indigo-600">Open ↗</span>
+            </div>
+            <p class="text-xs text-gray-400 mt-2"><%= version.created_at.strftime("%b %-d, %Y %H:%M") %></p>
+            <p class="text-xs text-gray-400 truncate"><%= version.user&.email || "unknown" %></p>
+          <% end %>
+        <% else %>
+          <div class="flex-1 p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-semibold">
+                v<%= version.number %>
+                <% if latest %><span class="ml-1 align-middle text-[10px] font-medium uppercase tracking-wide bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">Latest</span><% end %>
+              </span>
+              <span class="text-xs text-gray-400">No preview</span>
+            </div>
+            <p class="text-xs text-gray-400 mt-2"><%= version.created_at.strftime("%b %-d, %Y %H:%M") %></p>
+            <p class="text-xs text-gray-400 truncate"><%= version.user&.email || "unknown" %></p>
+          </div>
+        <% end %>
+
+        <div class="border-t border-gray-100 px-4 py-2 flex items-center justify-between text-xs">
+          <% if version.archive.attached? %>
+            <%= link_to "Download", rails_blob_path(version.archive, disposition: "attachment"),
+                  class: "text-gray-600 hover:text-gray-900" %>
+          <% else %>
+            <span></span>
+          <% end %>
+          <%= button_to "Delete", project_version_path(@project, version), method: :delete,
+                form: { data: { turbo_confirm: "Delete version v#{version.number}?" } },
+                class: "text-red-600 hover:text-red-800" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="bg-white border border-dashed border-gray-300 rounded-lg p-10 text-center text-gray-500">
+    No versions yet. Click “Add version” to upload a zip from Claude design.
+  </div>
+<% end %>

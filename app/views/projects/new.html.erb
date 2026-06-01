@@ -1,0 +1,31 @@
+<% content_for :title, "New project" %>
+
+<div class="max-w-lg mx-auto">
+  <h1 class="text-2xl font-bold mb-6">New project</h1>
+
+  <%= form_with model: @project, class: "bg-white border border-gray-200 rounded-lg p-6 space-y-4" do |f| %>
+    <% if @project.errors.any? %>
+      <div class="bg-red-50 text-red-700 text-sm rounded-md px-3 py-2">
+        <%= @project.errors.full_messages.to_sentence %>
+      </div>
+    <% end %>
+
+    <div>
+      <%= f.label :name, class: "block text-sm font-medium mb-1" %>
+      <%= f.text_field :name, autofocus: true,
+            class: "w-full border border-gray-300 rounded-md px-3 py-2" %>
+    </div>
+
+    <div>
+      <%= f.label :description, class: "block text-sm font-medium mb-1" %>
+      <%= f.text_area :description, rows: 3,
+            class: "w-full border border-gray-300 rounded-md px-3 py-2" %>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <%= f.submit "Create project",
+            class: "bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 cursor-pointer" %>
+      <%= link_to "Cancel", projects_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,15 @@
+<% content_for :title, "DesignViewer" %>
+
+<div class="max-w-xl mx-auto text-center mt-20">
+  <h1 class="text-3xl font-bold mb-3">DesignViewer</h1>
+  <p class="text-gray-600 mb-8">
+    Manage and preview your Claude design projects. Sign in with your
+    <span class="font-medium">@<%= User::ALLOWED_DOMAIN %></span> Google account to continue.
+  </p>
+
+  <%= button_to "/auth/google_oauth2", method: :post,
+        data: { turbo: false },
+        class: "inline-flex items-center gap-2 bg-indigo-600 text-white px-5 py-2.5 rounded-md font-medium hover:bg-indigo-700" do %>
+    Sign in with Google
+  <% end %>
+</div>
