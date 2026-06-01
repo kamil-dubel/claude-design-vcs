@@ -90,6 +90,7 @@ production:
     database: design_viewer_production
     username: design_viewer
     password: <%= ENV["DESIGN_VIEWER_DATABASE_PASSWORD"] %>
+    host: <%= ENV["DB_HOST"] %>
   cache:
     <<: *primary_production
     database: design_viewer_production_cache
