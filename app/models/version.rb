@@ -17,6 +17,16 @@ class Version < ApplicationRecord
     entry_path.present? && File.directory?(extracted_dir)
   end
 
+  # All HTML files inside the extracted directory, relative to it, shallowest
+  # first. These are the candidate entry points a user can pick from — design
+  # bundles often ship several (e.g. index.html + a standalone/titled variant),
+  # and the auto-detected default is not always the intended one.
+  def html_files
+    return [] unless File.directory?(extracted_dir)
+
+    Dir.glob("**/*.html", base: extracted_dir).sort_by { |p| [ p.count("/"), p.length ] }
+  end
+
   private
 
   def assign_number

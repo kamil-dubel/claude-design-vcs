@@ -24,7 +24,7 @@
       <% latest = version.number == newest_number %>
       <div class="bg-white border rounded-lg flex flex-col transition <%= latest ? "border-indigo-500 ring-2 ring-indigo-200" : "border-gray-200 hover:border-indigo-400" %>">
         <% if version.extracted? %>
-          <%= link_to "#{version_files_path(version)}/#{version.entry_path}", target: "_blank",
+          <%= link_to version_preview_path(version), target: "_blank",
                 title: "Open v#{version.number} in a new tab",
                 class: "flex-1 p-4 rounded-t-lg hover:bg-gray-50" do %>
             <div class="flex items-center justify-between">

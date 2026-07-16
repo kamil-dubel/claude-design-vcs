@@ -1,0 +1,55 @@
+<% content_for :title, "v#{@version.number} · #{@version.project.name}" %>
+
+<header class="bg-white border-b border-gray-200 shrink-0">
+  <div class="px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <%= link_to "← #{@version.project.name}", project_path(@version.project),
+          class: "text-sm text-indigo-600 hover:underline shrink-0" %>
+    <span class="text-sm font-semibold shrink-0">v<%= @version.number %></span>
+
+    <div class="flex items-center gap-2 ml-auto">
+      <label for="entry-select" class="text-xs text-gray-500">Entry file</label>
+      <select id="entry-select"
+              data-files-base="<%= version_files_path(@version) %>"
+              class="border border-gray-300 rounded-md px-2 py-1 text-sm max-w-xs">
+        <% @version.html_files.each do |file| %>
+          <option value="<%= file %>" <%= "selected" if file == @entry %>><%= file %></option>
+        <% end %>
+      </select>
+
+      <%= form_with url: version_entry_path(@version), method: :patch, class: "contents" do %>
+        <input type="hidden" name="entry" id="entry-default-field" value="<%= @entry %>">
+        <button type="submit"
+                class="bg-indigo-600 text-white px-3 py-1 rounded-md text-sm font-medium hover:bg-indigo-700">
+          Set as default
+        </button>
+      <% end %>
+
+      <a id="open-raw" href="<%= "#{version_files_path(@version)}/#{@entry}" %>" target="_blank"
+         class="text-sm text-indigo-600 hover:underline shrink-0">Open raw ↗</a>
+    </div>
+  </div>
+</header>
+
+<iframe id="preview-frame"
+        src="<%= "#{version_files_path(@version)}/#{@entry}" %>"
+        class="flex-1 w-full border-0 bg-white"
+        title="Design preview"></iframe>
+
+<script>
+  (function () {
+    var select = document.getElementById("entry-select");
+    var frame  = document.getElementById("preview-frame");
+    var base   = select.dataset.filesBase;
+    var openRaw = document.getElementById("open-raw");
+    var defaultField = document.getElementById("entry-default-field");
+
+    select.addEventListener("change", function () {
+      var url = base + "/" + select.value;
+      // Switch the live preview and keep "Set as default" / "Open raw" in sync
+      // with what's currently shown — without persisting until the user asks.
+      frame.src = url;
+      openRaw.href = url;
+      defaultField.value = select.value;
+    });
+  })();
+</script>

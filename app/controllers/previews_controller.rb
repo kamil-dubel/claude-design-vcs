@@ -5,7 +5,25 @@ class PreviewsController < ApplicationController
   # does not apply and must be skipped.
   skip_forgery_protection
 
+  # The preview page renders full-screen chrome (topbar + iframe), not the app
+  # shell. `serve` streams files and renders no layout, so this is harmless there.
+  layout "preview"
+
   before_action :set_version
+
+  # Renders the preview chrome: a topbar with an entry-file switcher, framing
+  # the selected design file in an iframe.
+  def show
+    unless @version.extracted?
+      redirect_to @version.project, alert: "This version has no previewable files."
+      return
+    end
+
+    # `entry` lets the topbar switcher frame a different file without changing
+    # the stored default; fall back to the version's default entry.
+    requested = params[:entry].presence
+    @entry = @version.html_files.include?(requested) ? requested : @version.entry_path
+  end
 
   # Streams a single file from the version's extracted directory so the design
   # can be previewed live in an iframe. Relative asset requests from the design
@@ -27,6 +45,11 @@ class PreviewsController < ApplicationController
 
     # Allow our own iframe to frame the preview.
     response.headers.delete("X-Frame-Options")
+
+    # Never let the browser reuse an old design file: version dirs are keyed by
+    # id so URLs differ per upload, but a stale intermediary/back-forward cache
+    # can still serve the previous bytes. Force a fresh fetch every time.
+    response.headers["Cache-Control"] = "no-store, must-revalidate"
 
     send_file full_path,
               type: Marcel::MimeType.for(Pathname.new(full_path), name: File.basename(full_path)),
